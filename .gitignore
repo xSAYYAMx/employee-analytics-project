@@ -1,5 +1,38 @@
-.env
+ea.env
 .venv/
 venv/
 __pycache__/
 *.py[cod]
+
+
+# Python
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+
+# Environment and secrets
+.env
+.env.*
+
+# Mac
+.DS_Store
+
+# Streamlit
+.streamlit/secrets.toml
+
+# IDE
+.vscode/
+
+
+# Database backups and migration files
+database/aiven_migration/
+
+# SSL certificates
+*.pem
+*.crt
+*.key
+
+# Local environment files
+.env
+.env.*
