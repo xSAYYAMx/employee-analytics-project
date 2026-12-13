@@ -1,6 +1,7 @@
 import os
 import sys
 from pathlib import Path
+import tempfile
 
 import streamlit as st
 from dotenv import load_dotenv
@@ -11,6 +12,32 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 load_dotenv(PROJECT_ROOT / ".env")
+
+# Load Streamlit Cloud Secrets into environment variables.
+try:
+    secrets = st.secrets
+
+    for key in (
+        "DB_HOST",
+        "DB_PORT",
+        "DB_USER",
+        "DB_PASSWORD",
+        "DB_NAME",
+        "DB_CONNECT_TIMEOUT",
+    ):
+        if key in secrets:
+            os.environ[key] = str(secrets[key])
+
+    # Streamlit Cloud stores the CA certificate as PEM text.
+    ssl_ca_content = secrets.get("DB_SSL_CA")
+    if ssl_ca_content:
+        ca_path = Path(tempfile.gettempdir()) / "aiven_ca.pem"
+        ca_path.write_text(str(ssl_ca_content).strip() + "\n")
+        os.environ["DB_SSL_CA"] = str(ca_path)
+
+except Exception:
+    # Local development continues using the .env file.
+    pass
 
 st.set_page_config(
     page_title="Employee Analytics | Home",

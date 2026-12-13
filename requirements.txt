@@ -1,0 +1,9 @@
+Faker==40.69.0
+mysql-connector-python==26.10.0
+numpy==2.5.5
+pandas==3.1.2
+python-dateutil==4.0.0
+tzdata==2026.6
+streamlit==1.68.0
+plotly==7.2.0
+python-dotenv==1.2.4

@@ -38,10 +38,22 @@ class DatabaseConnection:
         self._initialized = True
         self.configure(config or self._config_from_environment())
 
+    # @staticmethod
+    # def _config_from_environment() -> dict:
+    #     """Read credentials from environment variables; never hard-code secrets."""
+    #     return {
+    #         "host": os.getenv("DB_HOST", "localhost"),
+    #         "port": int(os.getenv("DB_PORT", "3306")),
+    #         "user": os.getenv("DB_USER", "root"),
+    #         "password": os.getenv("DB_PASSWORD", ""),
+    #         "database": os.getenv("DB_NAME", "employee_oltp"),
+    #         "connection_timeout": int(os.getenv("DB_CONNECT_TIMEOUT", "10")),
+    #     }
+
     @staticmethod
     def _config_from_environment() -> dict:
-        """Read credentials from environment variables; never hard-code secrets."""
-        return {
+        """Read credentials and SSL settings from environment variables."""
+        config = {
             "host": os.getenv("DB_HOST", "localhost"),
             "port": int(os.getenv("DB_PORT", "3306")),
             "user": os.getenv("DB_USER", "root"),
@@ -50,9 +62,24 @@ class DatabaseConnection:
             "connection_timeout": int(os.getenv("DB_CONNECT_TIMEOUT", "10")),
         }
 
+        ssl_ca = os.getenv("DB_SSL_CA")
+        if ssl_ca:
+            config.update({
+                "ssl_ca": ssl_ca,
+                "ssl_verify_cert": True,
+                "ssl_verify_identity": True,
+            })
+
+        return config
+
     def configure(self, config: dict) -> None:
         """Update connection settings (useful for tests and local deployments)."""
-        allowed = {"host", "port", "user", "password", "database", "connection_timeout"}
+        # allowed = {"host", "port", "user", "password", "database", "connection_timeout"}
+        allowed = {
+    "host", "port", "user", "password", "database",
+    "connection_timeout", "ssl_ca",
+    "ssl_verify_cert", "ssl_verify_identity"
+}
         unknown = set(config) - allowed
         if unknown:
             raise ConfigurationError(f"Unsupported database settings: {', '.join(sorted(unknown))}")
